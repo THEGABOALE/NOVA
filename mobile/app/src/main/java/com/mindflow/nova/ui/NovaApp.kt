@@ -45,6 +45,7 @@ import com.mindflow.nova.data.session.ThemePreferences
 import com.mindflow.nova.ui.screens.auth.LoginScreen
 import com.mindflow.nova.ui.screens.auth.OnboardingScreen
 import com.mindflow.nova.ui.screens.home.HomeScreen
+import com.mindflow.nova.ui.screens.lessons.WordSearchLessonScreen
 import com.mindflow.nova.ui.screens.teacher.TeacherRoomsScreen
 import com.mindflow.nova.ui.theme.NovaOnPurple
 import com.mindflow.nova.ui.theme.NOVATheme

@@ -193,7 +193,7 @@ fun LessonHost(mission: MissionResponse, seedBalance: Int, onExit: () -> Unit) {
             .background(NovaBackground)
             .systemBarsPadding()
     ) {
-        if (mechanic != "multiple_choice" && mechanic != "matching" && mechanic != "true_false") {
+        if (mechanic != "multiple_choice" && mechanic != "matching" && mechanic != "true_false" && mechanic != "word_search") {
             MiniGamePlaceholderScreen(mission = mission, onBack = onExit)
         } else {
             ScopedViewModels {
@@ -256,6 +256,13 @@ private fun LessonHostContent(
                     attempt = attempt,
                     onExit = onExit
                 )
+
+
+                "word_search" -> WordSearchLessonScreen(
+                    onLessonComplete = onExit,
+                    onExitLesson = onExit
+                )
+
 
                 else -> MiniGamePlaceholderScreen(mission = mission, onBack = onExit)
             }
