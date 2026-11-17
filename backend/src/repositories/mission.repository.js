@@ -80,10 +80,26 @@ const findPairs = async (db, missionId) => {
   return result.rows;
 };
 
+// Obtiene las palabras y significados de una sopa de letras.
+const findWordSearchWords = async (db, missionId) => {
+  const result = await db.query(
+    `
+    SELECT id, word, meaning, example, order_index
+    FROM word_search_words
+    WHERE mission_id = $1
+    ORDER BY order_index ASC;
+    `,
+    [missionId]
+  );
+
+  return result.rows;
+};
+
 module.exports = {
   findPublishedMission,
   findPreviousMission,
   findQuestions,
   findOptions,
-  findPairs
+  findPairs,
+  findWordSearchWords
 };

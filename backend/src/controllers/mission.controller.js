@@ -1,21 +1,41 @@
+
 const pool = require("../database/connection");
 const { withTransaction } = require("../database/transaction");
+
 const missionRepository = require("../repositories/mission.repository");
 const attemptRepository = require("../repositories/attempt.repository");
 const groupRepository = require("../repositories/group.repository");
 const userRepository = require("../repositories/user.repository");
-const { missionStartBlock } = require("../services/mission-access.service");
-const { settleAttempt } = require("../services/attempt-settlement.service");
-const { startFreshAttempt } = require("../services/attempt-start.service");
-const { normalizeTzOffset } = require("../services/streak.service");
-const { loadStreak } = require("../services/streak-query.service");
+
+const {
+  missionStartBlock
+} = require("../services/mission-access.service");
+
+const {
+  settleAttempt
+} = require("../services/attempt-settlement.service");
+
+const {
+  startFreshAttempt
+} = require("../services/attempt-start.service");
+
+const {
+  normalizeTzOffset
+} = require("../services/streak.service");
+
+const {
+  loadStreak
+} = require("../services/streak-query.service");
+
 const {
   invalidateTeacherStudentsForStudent
 } = require("../services/teacher-cache.service");
-const { respondServerError } = require("../utils/server-error");
 
-// Devuelve el contenido jugable de una mision: preguntas con sus opciones
-// (opcion multiple y verdadero/falso) o con sus pares (relacion de conceptos).
+const {
+  respondServerError
+} = require("../utils/server-error");
+
+// Obtener contenido de una misión
 const getMissionContent = async (req, res) => {
   const { missionId } = req.params;
 
@@ -27,7 +47,10 @@ const getMissionContent = async (req, res) => {
   }
 
   try {
-    const mission = await missionRepository.findPublishedMission(pool, missionId);
+    const mission = await missionRepository.findPublishedMission(
+      pool,
+      missionId
+    );
 
     if (!mission) {
       return res.status(404).json({
@@ -36,9 +59,20 @@ const getMissionContent = async (req, res) => {
       });
     }
 
-    const questionRows = await missionRepository.findQuestions(pool, missionId);
-    const optionRows = await missionRepository.findOptions(pool, missionId);
-    const pairRows = await missionRepository.findPairs(pool, missionId);
+    const questionRows = await missionRepository.findQuestions(
+      pool,
+      missionId
+    );
+
+    const optionRows = await missionRepository.findOptions(
+      pool,
+      missionId
+    );
+
+    const pairRows = await missionRepository.findPairs(
+      pool,
+      missionId
+    );
 
     const questions = questionRows.map((question) => ({
       id: question.id,
@@ -47,6 +81,7 @@ const getMissionContent = async (req, res) => {
       feedback: question.feedback,
       orderIndex: question.order_index,
       points: question.points,
+
       options: optionRows
         .filter((option) => option.question_id === question.id)
         .map((option) => ({
@@ -56,6 +91,7 @@ const getMissionContent = async (req, res) => {
           feedback: option.feedback,
           orderIndex: option.order_index
         })),
+
       pairs: pairRows
         .filter((pair) => pair.question_id === question.id)
         .map((pair) => ({
@@ -83,15 +119,76 @@ const getMissionContent = async (req, res) => {
         questions
       }
     });
+
   } catch (error) {
-    return respondServerError(res, "Error al obtener el contenido de la misión", error);
+    return respondServerError(
+      res,
+      "Error al obtener el contenido de la misión",
+      error
+    );
   }
 };
 
-// Abre un intento. El tiempo se mide en el servidor (started_at) para que el
-// panel docente no dependa de lo que reporte el telefono. Solo puede abrirlo
-// un estudiante (la ruta lo exige), de una mision de su nivel y con la
-// anterior ya completada.
+// Obtener palabras de la sopa de letras
+const getWordSearchWords = async (req, res) => {
+  const { missionId } = req.params;
+
+  if (!/^\d+$/.test(missionId)) {
+    return res.status(400).json({
+      message: "El ID de la misión debe ser numérico",
+      status: "ERROR"
+    });
+  }
+
+  try {
+    const mission = await missionRepository.findPublishedMission(
+      pool,
+      missionId
+    );
+
+    if (!mission) {
+      return res.status(404).json({
+        message: "No se encontró la misión",
+        status: "ERROR"
+      });
+    }
+
+    if (mission.mechanic !== "word_search") {
+      return res.status(400).json({
+        message: "Esta misión no es una sopa de letras",
+        status: "ERROR"
+      });
+    }
+
+    const rows = await missionRepository.findWordSearchWords(
+      pool,
+      missionId
+    );
+
+    const words = rows.map((row) => ({
+      id: row.id,
+      word: row.word,
+      meaning: row.meaning,
+      example: row.example,
+      orderIndex: row.order_index
+    }));
+
+    return res.status(200).json({
+      message: "Palabras obtenidas correctamente",
+      status: "OK",
+      words
+    });
+
+  } catch (error) {
+    return respondServerError(
+      res,
+      "Error al obtener las palabras de la sopa de letras",
+      error
+    );
+  }
+};
+
+// Iniciar un intento de misión
 const startAttempt = async (req, res) => {
   const { missionId } = req.params;
 
@@ -103,7 +200,10 @@ const startAttempt = async (req, res) => {
   }
 
   try {
-    const mission = await missionRepository.findPublishedMission(pool, missionId);
+    const mission = await missionRepository.findPublishedMission(
+      pool,
+      missionId
+    );
 
     if (!mission) {
       return res.status(404).json({
@@ -112,26 +212,52 @@ const startAttempt = async (req, res) => {
       });
     }
 
-    const studentGroup = await groupRepository.findActiveGroup(pool, req.user.id);
-    const previousMission = await missionRepository.findPreviousMission(pool, mission.level_id, mission.order_index);
-    const previousMissionCompleted =
-      !previousMission || (await attemptRepository.hasCompletedMission(pool, req.user.id, previousMission.id));
+    const studentGroup = await groupRepository.findActiveGroup(
+      pool,
+      req.user.id
+    );
 
-    const block = missionStartBlock({ studentGroup, mission, previousMissionCompleted });
+    const previousMission =
+      await missionRepository.findPreviousMission(
+        pool,
+        mission.level_id,
+        mission.order_index
+      );
+
+    const previousMissionCompleted =
+      !previousMission ||
+      (await attemptRepository.hasCompletedMission(
+        pool,
+        req.user.id,
+        previousMission.id
+      ));
+
+    const block = missionStartBlock({
+      studentGroup,
+      mission,
+      previousMissionCompleted
+    });
 
     if (block) {
-      return res.status(403).json({ message: block, status: "ERROR" });
+      return res.status(403).json({
+        message: block,
+        status: "ERROR"
+      });
     }
 
-    // Si ya la completó antes, este intento se muestra como repaso. Lo que
-    // vale es lo que se decide al cerrarlo, porque puede haber otro intento
-    // de la misma misión abierto a la vez.
-    const isReview = await attemptRepository.hasCompletedMission(pool, req.user.id, missionId);
+    const isReview =
+      await attemptRepository.hasCompletedMission(
+        pool,
+        req.user.id,
+        missionId
+      );
 
-    // El intento anterior de esta misión que quedó abierto ya no se va a
-    // cerrar: se marca abandonado y se crea el nuevo en la misma transacción.
     const attempt = await withTransaction((db) =>
-      startFreshAttempt(db, { userId: req.user.id, missionId, isReview })
+      startFreshAttempt(db, {
+        userId: req.user.id,
+        missionId,
+        isReview
+      })
     );
 
     return res.status(201).json({
@@ -146,17 +272,24 @@ const startAttempt = async (req, res) => {
         startedAt: attempt.started_at
       }
     });
+
   } catch (error) {
-    return respondServerError(res, "Error al iniciar el intento", error);
+    return respondServerError(
+      res,
+      "Error al iniciar el intento",
+      error
+    );
   }
 };
 
-// Cierra el intento. La correccion se hace acá contra la base, nunca se
-// confia en un puntaje que mande el cliente.
+// Finalizar intento y registrar resultado
 const finishAttempt = async (req, res) => {
   const { attemptId } = req.params;
   const { answers, timedOut } = req.body || {};
-  const tzOffsetMinutes = normalizeTzOffset((req.body || {}).tzOffsetMinutes);
+
+  const tzOffsetMinutes = normalizeTzOffset(
+    (req.body || {}).tzOffsetMinutes
+  );
 
   if (!/^\d+$/.test(attemptId)) {
     return res.status(400).json({
@@ -172,7 +305,14 @@ const finishAttempt = async (req, res) => {
     });
   }
 
-  if (answers.some((answer) => answer === null || typeof answer !== "object" || Array.isArray(answer))) {
+  if (
+    answers.some(
+      (answer) =>
+        answer === null ||
+        typeof answer !== "object" ||
+        Array.isArray(answer)
+    )
+  ) {
     return res.status(400).json({
       message: "Cada respuesta debe ser un objeto",
       status: "ERROR"
@@ -180,27 +320,43 @@ const finishAttempt = async (req, res) => {
   }
 
   try {
-    // Todo el cierre va en una transaccion: o queda el intento corregido con
-    // sus respuestas y el progreso del nivel, o no queda nada.
     const outcome = await withTransaction(async (db) => {
-      // Los cierres de un mismo estudiante van de a uno: si dos intentos de la
-      // misma misión se cierran a la vez, el segundo ya ve al primero
-      // completado y cuenta como repaso en vez de cobrar la recompensa
-      // completa otra vez.
       await userRepository.lockUser(db, req.user.id);
 
-      const attempt = await attemptRepository.findAttemptWithMission(db, attemptId);
+      const attempt =
+        await attemptRepository.findAttemptWithMission(
+          db,
+          attemptId
+        );
 
       if (!attempt) {
-        return { httpStatus: 404, body: { message: "No se encontró el intento", status: "ERROR" } };
+        return {
+          httpStatus: 404,
+          body: {
+            message: "No se encontró el intento",
+            status: "ERROR"
+          }
+        };
       }
 
       if (attempt.user_id !== req.user.id) {
-        return { httpStatus: 403, body: { message: "Este intento no es tuyo", status: "ERROR" } };
+        return {
+          httpStatus: 403,
+          body: {
+            message: "Este intento no es tuyo",
+            status: "ERROR"
+          }
+        };
       }
 
       if (attempt.status !== "in_progress") {
-        return { httpStatus: 409, body: { message: "Este intento ya fue cerrado", status: "ERROR" } };
+        return {
+          httpStatus: 409,
+          body: {
+            message: "Este intento ya fue cerrado",
+            status: "ERROR"
+          }
+        };
       }
 
       const settled = await settleAttempt(db, {
@@ -213,22 +369,34 @@ const finishAttempt = async (req, res) => {
         answers,
         timedOut,
         elapsedSeconds: Number(attempt.elapsed_seconds),
+
         save: async (fields) => {
-          await attemptRepository.closeAttempt(db, attemptId, fields);
+          await attemptRepository.closeAttempt(
+            db,
+            attemptId,
+            fields
+          );
+
           return Number(attemptId);
         }
       });
 
-      // Terminar un intento (pasado o no) cuenta para la racha. Si es el primero
-      // del dia, este intento fue el que la encendio o la descongelo: la app lo
-      // usa para mostrar la animacion de hielo a llama.
-      const { streak, attemptsToday } = await loadStreak(db, req.user.id, tzOffsetMinutes);
+      const { streak, attemptsToday } = await loadStreak(
+        db,
+        req.user.id,
+        tzOffsetMinutes
+      );
 
       return {
         httpStatus: 200,
         body: {
-          message: settled.status === "failed" ? "Misión no superada" : "Misión completada",
+          message:
+            settled.status === "failed"
+              ? "Misión no superada"
+              : "Misión completada",
+
           status: "OK",
+
           attempt: {
             id: settled.attemptId,
             missionId: settled.missionId,
@@ -240,7 +408,9 @@ const finishAttempt = async (req, res) => {
             isReview: settled.isReview,
             status: settled.status
           },
+
           levelProgress: settled.levelProgress,
+
           streak: {
             days: streak.days,
             isActive: streak.isActive,
@@ -251,17 +421,28 @@ const finishAttempt = async (req, res) => {
     });
 
     if (outcome.httpStatus === 200) {
-      await invalidateTeacherStudentsForStudent(pool, req.user.id);
+      await invalidateTeacherStudentsForStudent(
+        pool,
+        req.user.id
+      );
     }
 
-    return res.status(outcome.httpStatus).json(outcome.body);
+    return res
+      .status(outcome.httpStatus)
+      .json(outcome.body);
+
   } catch (error) {
-    return respondServerError(res, "Error al cerrar el intento", error);
+    return respondServerError(
+      res,
+      "Error al cerrar el intento",
+      error
+    );
   }
 };
 
 module.exports = {
   getMissionContent,
+  getWordSearchWords,
   startAttempt,
   finishAttempt
 };
