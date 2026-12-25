@@ -4,7 +4,7 @@ const missionRepository = require("../repositories/mission.repository");
 const attemptRepository = require("../repositories/attempt.repository");
 const groupRepository = require("../repositories/group.repository");
 const userRepository = require("../repositories/user.repository");
-const { missionStartBlock } = require("../services/mission-access.service");
+const { missionStartBlock, missionContentBlock } = require("../services/mission-access.service");
 const { settleAttempt } = require("../services/attempt-settlement.service");
 const { startFreshAttempt } = require("../services/attempt-start.service");
 const { normalizeTzOffset } = require("../services/streak.service");
@@ -123,6 +123,15 @@ const startAttempt = async (req, res) => {
       return res.status(403).json({ message: block, status: "ERROR" });
     }
 
+    const contentBlock = missionContentBlock({
+      questions: await missionRepository.findQuestions(pool, missionId),
+      pairs: await missionRepository.findPairs(pool, missionId)
+    });
+
+    if (contentBlock) {
+      return res.status(409).json({ message: contentBlock, status: "ERROR" });
+    }
+
     // Si ya la completó antes, este intento se muestra como repaso. Lo que
     // vale es lo que se decide al cerrarlo, porque puede haber otro intento
     // de la misma misión abierto a la vez.
@@ -218,6 +227,10 @@ const finishAttempt = async (req, res) => {
           return Number(attemptId);
         }
       });
+
+      if (settled.block) {
+        return { httpStatus: 409, body: { message: settled.block, status: "ERROR" } };
+      }
 
       // Terminar un intento (pasado o no) cuenta para la racha. Si es el primero
       // del dia, este intento fue el que la encendio o la descongelo: la app lo

@@ -1,4 +1,4 @@
-const { missionStartBlock } = require("../src/services/mission-access.service");
+const { missionStartBlock, missionContentBlock } = require("../src/services/mission-access.service");
 
 // Sala de Primaria alta (nivel 1).
 const studentGroup = { level_id: 1 };
@@ -30,5 +30,27 @@ describe("missionStartBlock", () => {
     expect(missionStartBlock({ studentGroup, mission: { level_id: 2 }, previousMissionCompleted: false })).toBe(
       "Esta misión no es de tu nivel"
     );
+  });
+});
+
+describe("missionContentBlock", () => {
+  const message = "Esta misión todavía no tiene preguntas";
+
+  test("sin preguntas no se puede jugar", () => {
+    expect(missionContentBlock({ questions: [], pairs: [] })).toBe(message);
+  });
+
+  test("relacionar sin pares no se puede jugar", () => {
+    const questions = [{ id: 1, question_type: "matching" }];
+
+    expect(missionContentBlock({ questions, pairs: [] })).toBe(message);
+    expect(missionContentBlock({ questions, pairs: [{ question_id: 2 }] })).toBe(message);
+  });
+
+  test("con una pregunta o con pares se puede jugar", () => {
+    expect(missionContentBlock({ questions: [{ id: 1, question_type: "true_false" }], pairs: [] })).toBeNull();
+    expect(
+      missionContentBlock({ questions: [{ id: 1, question_type: "matching" }], pairs: [{ question_id: 1 }] })
+    ).toBeNull();
   });
 });
