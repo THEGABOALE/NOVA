@@ -1,6 +1,6 @@
 # Estado de NOVA
 
-Foto del proyecto al **24 de diciembre de 2026**, comprobada contra el código de `main` (`3432ca5`) y de todas las ramas. Si algo de aquí no coincide con el código, manda el código: corrige este archivo en el mismo PR.
+Foto del proyecto al **25 de diciembre de 2026**, comprobada contra el código de `main` (`129e5eb`) y de todas las ramas. Si algo de aquí no coincide con el código, manda el código: corrige este archivo en el mismo PR.
 
 ## Qué es
 
@@ -8,11 +8,11 @@ NOVA es una app para que estudiantes de primaria alta y secundaria refuercen la 
 
 | Parte | Tecnología | Dónde corre | Estado |
 | --- | --- | --- | --- |
-| `backend/` | Node 22, Express 5, PostgreSQL, Redis opcional | Railway | **Fuera de servicio** (ver abajo) |
+| `backend/` | Node 22, Express 5, PostgreSQL, Redis opcional | Railway | En línea desde el 25 de diciembre (ver abajo) |
 | `mobile/` | Kotlin, Jetpack Compose, Room | Android 7.0 o superior | Sin versión publicada: se instala desde Android Studio |
 | `landing/` | React 19, Vite, Tailwind 4 | Cloudflare Workers | En línea en [novamindflow.com](https://novamindflow.com) |
 
-**Backend caído.** La URL que usa la app en release responde `404 Application not found`, y GitHub marca inactivos los dos despliegues de Railway desde el 6 y el 16 de diciembre. Hasta reactivarlo, la app solo funciona contra un backend local.
+**Backend de vuelta.** Estuvo fuera de servicio en diciembre. Desde el 25 responden `/api/health` y `/api/health/db`, pero falta comprobar el inicio de sesión desde la app instalada ([#105](https://github.com/THEGABOALE/NOVA/issues/105)).
 
 ## Qué funciona
 
@@ -20,6 +20,8 @@ NOVA es una app para que estudiantes de primaria alta y secundaria refuercen la 
 
 - Inicio de sesión con ID, unirse a una sala con código, ruta de misiones, progreso, perfil y modo oscuro.
 - Jugar sin conexión: el resultado se guarda en el teléfono y se sube al volver la red. El servidor lo vuelve a calificar y no lo duplica.
+- Retomar una misión si Android cierra la app. Se comprobó en un emulador; falta un teléfono real.
+- Panel docente: sus salas, estudiantes, misiones completadas, semillas y promedio por minijuego, pedidos al servidor. Necesita conexión, porque no guarda la lista de estudiantes en el dispositivo.
 - Semillas, plumas (vidas), racha diaria, pausa del reloj y potenciador de "+30 s".
 - Migraciones automáticas de la base antes de cada despliegue.
 - La landing completa, con página 404 propia.
@@ -35,7 +37,6 @@ NOVA es una app para que estudiantes de primaria alta y secundaria refuercen la 
 
 **Usa datos de ejemplo**
 
-- El panel docente de `main` es ficticio (`TeacherMockData.kt`). En `frontend/mobile` ya usa los datos reales.
 - La vista previa de la portada de la landing muestra misiones que no existen en la app.
 
 ## Minijuegos
@@ -54,7 +55,7 @@ No hay otros empezados.
 | Rol | En el backend | En la app |
 | --- | --- | --- |
 | Estudiante | Completo | Completo |
-| Docente | Ve sus salas, estudiantes y promedios. Una sala por año | En `main`, datos de ejemplo; en `frontend/mobile`, datos reales |
+| Docente | Ve sus salas, estudiantes y promedios. Una sala por año | Ve los datos reales de sus salas. El cálculo de los promedios está por corregir ([#115](https://github.com/THEGABOALE/NOVA/issues/115)) |
 | Coordinador | Resumen de su centro; crea estudiantes y docentes | Sin pantalla: solo puede cerrar sesión |
 | Administrador | Resumen global, lista de usuarios; crea cuentas de cualquier rol | Sin pantalla: solo puede cerrar sesión |
 
@@ -62,21 +63,18 @@ También existe el rol `validator` en la base, sin ninguna función.
 
 ## Ramas sin mergear
 
-Hay tres PR abiertos. Se mergean en este orden:
-
-1. **`docs/estado`** ([PR #126](https://github.com/THEGABOALE/NOVA/pull/126)). Este archivo, la guía de trabajo y el README corregido.
-2. **`fix/backend-dependencias-y-reglas`** ([PR #127](https://github.com/THEGABOALE/NOVA/pull/127)). Dependencias del backend al día, y reglas de misiones incompletas y de inicio de sesión. Conviene mergearlo antes de reactivar Railway.
-3. **`frontend/mobile`** ([PR #88](https://github.com/THEGABOALE/NOVA/pull/88)). No perder una misión si Android cierra la app, panel docente real, firma de release y pruebas en emulador. Ya incluye `main` y se recorrió en un emulador; falta un teléfono real. Al mergearla hay que actualizar lo que este archivo y el README dicen del panel docente y de la firma.
-
-**`feature/sopa-de-letras`** (2 commits, sin PR) viene después. El juego se ve y compila, pero **no se debe mergear todavía**:
+**`feature/sopa-de-letras`** (2 commits, sin PR). El juego se ve y compila, pero **no se debe mergear todavía**:
 
 - Su migración termina con una línea `git add ...` que no es SQL. Falla siempre y detendría el despliegue del backend.
 - La migración da por hecho que existe la misión 4. En una base sin datos demo falla, y con ellos esa misión es de opción múltiple.
 - Al terminar no guarda el resultado: ni semillas, ni progreso, ni racha.
 - Las palabras están fijas en la app, no se piden al servidor.
-- No tiene pruebas y choca con `frontend/mobile` en `LessonContent.kt`.
+- No tiene pruebas.
+- Choca con `main` en dos archivos, que hay que resolver a mano:
+  - `backend/src/controllers/mission.controller.js`
+  - `mobile/app/src/main/java/com/mindflow/nova/ui/screens/lessons/LessonContent.kt`
 
-`railway/fix-deploy-e746e9` no aporta nada: su cambio ya está en `main`. `backend`, `docs/readme` y `frontend/landing` están mergeadas por completo.
+`railway/fix-deploy-e746e9` no aporta nada: su cambio ya está en `main`. Las demás ramas de trabajo están mergeadas por completo. `capturas-pr` solo guarda las imágenes de los PR y nunca se mergea.
 
 ## Decisiones tomadas
 
@@ -91,9 +89,9 @@ Hay tres PR abiertos. Se mergean en este orden:
 
 ## Cómo publicar
 
-- **Backend:** Railway publica al mergear a `main`. Antes corre `npm run db:migrate`; si una migración falla, no despliega. Necesita `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` y `GOOGLE_CLIENT_ID`. Hoy hay que reactivar el servicio primero.
+- **Backend:** Railway publica al mergear a `main`. Antes corre `npm run db:migrate`; si una migración falla, no despliega. Necesita `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` y `GOOGLE_CLIENT_ID`.
 - **Landing:** Cloudflare publica al mergear a `main`. Las demás ramas generan una vista previa. Detalles en [landing/README.md](../landing/README.md).
-- **App:** en `main`, el build release se firma con la clave de debug y solo sirve para pruebas. El PR #88 agrega el flujo "Mobile signed release", que necesita la clave de firma del equipo; los pasos están en `mobile/docs/PRODUCTION_READINESS.md` de esa rama. Todavía no se publicó en Play Store.
+- **App:** el build release ya no usa la clave de debug: sin la clave de firma del equipo no compila, salvo la versión sin firma que arma la CI para validar. El flujo manual "Mobile signed release" genera desde `main` el archivo firmado para Play Store (AAB). Todavía no se ha usado, porque esa clave no está cargada en GitHub ([#111](https://github.com/THEGABOALE/NOVA/issues/111)). Los pasos están en [PRODUCTION_READINESS.md](../mobile/docs/PRODUCTION_READINESS.md). La app no está publicada en Play Store.
 
 ## Pendiente
 
@@ -101,9 +99,9 @@ Cada issue tiene una prioridad (crítica, alta, media o baja) y un tipo (error, 
 
 **Empezar por estos tres**
 
-- [#105](https://github.com/THEGABOALE/NOVA/issues/105) Volver a poner en línea el backend
+- [#105](https://github.com/THEGABOALE/NOVA/issues/105) Volver a poner en línea el backend (ya responde; falta comprobarlo desde la app instalada)
 - [#106](https://github.com/THEGABOALE/NOVA/issues/106) Preparar una base nueva con roles, niveles y un primer administrador
-- [#104](https://github.com/THEGABOALE/NOVA/issues/104) No perder una misión si se cierra la app o falla el guardado (lo resuelve el PR #88)
+- [#104](https://github.com/THEGABOALE/NOVA/issues/104) No perder una misión si se cierra la app o falla el guardado (ya está en `main`; falta probarlo en un teléfono real)
 
 **Próxima versión**
 
@@ -111,7 +109,6 @@ Cada issue tiene una prioridad (crítica, alta, media o baja) y un tipo (error, 
 - [#108](https://github.com/THEGABOALE/NOVA/issues/108) Cambiar contraseñas, desactivar cuentas y trasladar estudiantes
 - [#109](https://github.com/THEGABOALE/NOVA/issues/109) Registrar el correo de cada cuenta para entrar con Google
 - [#110](https://github.com/THEGABOALE/NOVA/issues/110) Agregar preguntas a las misiones de secundaria
-- [#39](https://github.com/THEGABOALE/NOVA/issues/39) Mostrar al docente los datos reales de su sala (lo resuelve el PR #88)
 - [#111](https://github.com/THEGABOALE/NOVA/issues/111) Generar una versión firmada para instalar
 - [#112](https://github.com/THEGABOALE/NOVA/issues/112) Publicar privacidad, términos y ayuda
 - [#113](https://github.com/THEGABOALE/NOVA/issues/113) Terminar la sopa de letras
