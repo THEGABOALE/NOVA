@@ -67,7 +67,9 @@ jobs:
         run: chmod +x gradlew
 
       # El bundle de CI queda sin firma; nunca usa la clave debug.
-      - run: ./gradlew lintDebug testDebugUnitTest assembleDebug bundleRelease assembleDebugAndroidTest -PNOVA_ALLOW_UNSIGNED_RELEASE=true --stacktrace
+      # Compila debug, release con R8 y las pruebas en una sola pasada: los 2 GB
+      # de gradle.properties no alcanzan.
+      - run: ./gradlew lintDebug testDebugUnitTest assembleDebug bundleRelease assembleDebugAndroidTest -PNOVA_ALLOW_UNSIGNED_RELEASE=true -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" --stacktrace
 
       - uses: actions/upload-artifact@v4
         if: always()
