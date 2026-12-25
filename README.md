@@ -14,8 +14,8 @@ El detalle de lo que funciona, lo que está a medias y las ramas abiertas está 
 
 | Parte | Estado | Dónde corre |
 | --- | --- | --- |
-| **Backend** (`backend/`) | API REST para autenticación, salas, niveles, misiones, intentos, progreso, rachas y vistas por rol. No permite todavía crear centros, salas ni códigos | Railway, con PostgreSQL (fuera de servicio en diciembre de 2026) |
-| **App móvil** (`mobile/`) | Flujo completo del estudiante y pantalla del docente con datos de ejemplo | Android |
+| **Backend** (`backend/`) | API REST para autenticación, salas, niveles, misiones, intentos, progreso, rachas y vistas por rol. No permite todavía crear centros, salas ni códigos | Railway, con PostgreSQL |
+| **App móvil** (`mobile/`) | Flujo completo del estudiante y panel del docente con los datos reales de sus salas | Android |
 | **Landing** (`landing/`) | Página de presentación del producto | Cloudflare Workers |
 | **CI** (`.github/workflows/`) | Pipeline para backend, móvil y landing | GitHub Actions |
 
@@ -35,7 +35,8 @@ En la app el estudiante puede:
 NOVA/
 ├─ .github/               GitHub Actions y configuración del repositorio
 │  └─ workflows/
-│     └─ ci.yml           CI para backend, móvil y landing
+│     ├─ ci.yml           CI para backend, móvil y landing
+│     └─ mobile-release.yml  Versión firmada de la app (manual)
 ├─ backend/               API REST en Node.js + Express
 │  ├─ .env.example        Variables de entorno base
 │  ├─ nixpacks.toml       Configuración de despliegue en Railway
@@ -298,7 +299,9 @@ La URL de la API depende del tipo de build:
 - **debug:** `http://10.0.2.2:3000/`, que desde el emulador apunta al backend local de la computadora.
 - **release:** el backend desplegado en Railway.
 
-Para probar contra el backend local basta con levantarlo con `pnpm run dev` y correr la app en el emulador. Para una demo en un teléfono se instala el build release, que se firma con la clave de debug y no sirve para publicar en Play Store.
+Para probar contra el backend local basta con levantarlo con `pnpm run dev` y correr la app en el emulador.
+
+El build release necesita la clave de firma del equipo: sin ella no compila, y nunca usa la de debug. Se genera con el flujo manual "Mobile signed release" de GitHub Actions; los pasos están en [mobile/docs/PRODUCTION_READINESS.md](mobile/docs/PRODUCTION_READINESS.md).
 
 
 ```md
