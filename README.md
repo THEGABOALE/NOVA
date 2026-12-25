@@ -10,9 +10,11 @@ El producto es **NOVA** y lo desarrolla el equipo **MindFlow** para el reto de p
 
 ## Qué hay hoy
 
+El detalle de lo que funciona, lo que está a medias y las ramas abiertas está en [docs/ESTADO.md](docs/ESTADO.md). Para trabajar en el repositorio, empieza por [AGENTS.md](AGENTS.md).
+
 | Parte | Estado | Dónde corre |
 | --- | --- | --- |
-| **Backend** (`backend/`) | API REST completa para autenticación, salas, niveles, misiones, intentos, progreso, rachas y vistas por rol | Railway, con PostgreSQL |
+| **Backend** (`backend/`) | API REST para autenticación, salas, niveles, misiones, intentos, progreso, rachas y vistas por rol. No permite todavía crear centros, salas ni códigos | Railway, con PostgreSQL (fuera de servicio en diciembre de 2026) |
 | **App móvil** (`mobile/`) | Flujo completo del estudiante y pantalla del docente con datos de ejemplo | Android |
 | **Landing** (`landing/`) | Página de presentación del producto | Cloudflare Workers |
 | **CI** (`.github/workflows/`) | Pipeline para backend, móvil y landing | GitHub Actions |
@@ -20,9 +22,9 @@ El producto es **NOVA** y lo desarrolla el equipo **MindFlow** para el reto de p
 
 En la app el estudiante puede:
 
-- Iniciar sesión con su ID o con Google, y unirse a su sala con un código.
+- Iniciar sesión con su ID, o con Google si su correo ya está cargado en la base, y unirse a su sala con un código.
 - Recorrer la ruta de aprendizaje de su nivel y jugar misiones de verdadero o falso, opción múltiple y emparejar.
-- Llevar sus plumas (vidas) y su racha diaria, que se congela si deja de jugar y vuelve a encenderse al completar una misión.
+- Llevar sus plumas (vidas) y su racha diaria, que se congela si deja de jugar y vuelve a encenderse al terminar una misión, aunque la pierda.
 - Ver su progreso y su perfil, y cambiar entre modo claro y oscuro.
 
 ---
@@ -53,13 +55,13 @@ NOVA/
 │  │  │  ├─ connection.js
 │  │  │  ├─ transaction.js
 │  │  │  ├─ redis.js
+│  │  │  ├─ migrate.js
 │  │  │  ├─ schema.sql
 │  │  │  ├─ data.sql
 │  │  │  └─ migrations/
 │  │  ├─ utils/           JWT, contraseñas y validación de Google
-│  │  ├─ config/
-│  │  │  └─ env.js
-│  │  └─ tests/
+│  │  └─ config/
+│  │     └─ env.js
 │  └─ tests/              Tests con Jest
 ├─ mobile/                App Android en Kotlin + Jetpack Compose
 │  ├─ .gitignore
@@ -104,7 +106,11 @@ NOVA/
 │     ├─ config/
 │     ├─ sections/
 │     └─ test/
+├─ docs/
+│  └─ ESTADO.md          Qué funciona, qué falta y qué se decidió
 ├─ .gitignore
+├─ AGENTS.md              Guía para trabajar en el repositorio
+├─ CLAUDE.md
 └─ README.md
 ```
 
@@ -131,7 +137,7 @@ En la app, las pantallas leen el estado de su ViewModel con `StateFlow`, y el Vi
 
 | Parte | Tecnologías |
 | --- | --- |
-| Backend | Node.js 18+, Express 5, PostgreSQL (`pg`), JWT (`jsonwebtoken`), `bcryptjs`, `google-auth-library`, Jest |
+| Backend | Node.js 22+, Express 5, PostgreSQL (`pg`), Redis opcional como caché, JWT (`jsonwebtoken`), `bcryptjs`, `google-auth-library`, Jest |
 | App móvil | Kotlin, Jetpack Compose, Material 3, ViewModel + StateFlow, Retrofit, JUnit, `kotlinx-coroutines-test` |
 | Landing | React 19, Vite, Tailwind CSS 4, Vitest, Cloudflare Workers |
 | Infraestructura | Railway (backend), PostgreSQL gestionado, GitHub Actions |
@@ -171,9 +177,12 @@ JWT_SECRET=your_jwt_secret_here
 JWT_EXPIRES_IN=7d
 
 CORS_ORIGINS=
+
+REDIS_ENABLED=false
+REDIS_URL=redis://127.0.0.1:6379
 ```
 
-`JWT_SECRET` es obligatoria en producción: sin ella, el servidor no arranca. En desarrollo, si falta, se usa un secreto de prueba y aparece un aviso en la consola. `CORS_ORIGINS` lista, separados por coma, los sitios web que pueden llamar a la API desde un navegador. La app móvil no lo necesita, así que vacío no permite ninguno. El archivo `.env` nunca se sube al repositorio.
+`JWT_SECRET` es obligatoria en producción: sin ella, el servidor no arranca. En desarrollo, si falta, se usa un secreto de prueba y aparece un aviso en la consola. `CORS_ORIGINS` lista, separados por coma, los sitios web que pueden llamar a la API desde un navegador. La app móvil no lo necesita, así que vacío no permite ninguno. Redis es opcional: apagado o caído, el backend lee directo de PostgreSQL. El archivo `.env` nunca se sube al repositorio.
 
 ### Base de datos
 
@@ -186,13 +195,13 @@ psql -U postgres -d mindflow_db -f src/database/data.sql
 
 También se pueden ejecutar abriendo los archivos en SQLTools, desde VS Code.
 
-`schema.sql` borra y vuelve a crear todas las tablas, así que es solo para empezar de cero. Una base que ya tiene datos, como la de producción, se actualiza con los archivos de `src/database/migrations/`, en orden. Cada uno se puede correr más de una vez sin problema:
+`schema.sql` borra y vuelve a crear todas las tablas, así que es solo para empezar de cero. Una base que ya tiene datos, como la de producción, se actualiza con las migraciones de `src/database/migrations/`:
 
 ```bash
-psql "$DATABASE_URL" -f src/database/migrations/2026-10-01-client-attempt-id.sql
-psql "$DATABASE_URL" -f src/database/migrations/2026-10-02-seeds-spent.sql
-psql "$DATABASE_URL" -f src/database/migrations/2026-10-03-indices-y-abandonados.sql
+pnpm run db:migrate
 ```
+
+El comando aplica en orden las que falten y las anota en la tabla `schema_migrations`, así que no repite ninguna. También sirve para una base vacía, pero solo crea las tablas: los roles, los niveles y las misiones están en `data.sql`.
 
 ### Ejecución
 
@@ -206,7 +215,7 @@ La API queda en `http://localhost:3000`, o en el puerto definido en `.env`.
 
 ### Despliegue
 
-El backend se publica en Railway según `railway.json`. Railway arranca el servidor con `npm start`, revisa que esté vivo con `/api/health` y lo reinicia si falla. En producción la conexión a la base llega por `DATABASE_URL` y va cifrada.
+El backend se publica en Railway según `railway.json`. Railway aplica primero las migraciones pendientes (`npm run db:migrate`) y, si una falla, no publica. Después arranca el servidor con `npm start`, revisa que esté vivo con `/api/health` y lo reinicia si falla. En producción la conexión a la base llega por `DATABASE_URL` y va cifrada: con TLS, o por la red privada de Railway.
 
 La instancia puede tardar en responder la primera petición después de un rato sin uso. Por eso la app la despierta al abrirse y espera hasta 30 segundos por respuesta.
 
@@ -325,7 +334,7 @@ La landing incluye además:
 
 ## Datos de prueba
 
-`data.sql` crea un centro, una sala de Primaria alta con el código `NOVA123`, cinco misiones de prueba (tres de Primaria alta y una en cada nivel de secundaria) y estas cuentas:
+`data.sql` crea un centro, una sala de Primaria alta con el código `NOVA123`, cinco misiones de prueba (tres de Primaria alta y una en cada nivel de secundaria, estas dos todavía sin preguntas) y estas cuentas:
 
 | Rol | loginId | Contraseña |
 | --- | --- | --- |
@@ -346,7 +355,7 @@ GitHub Actions corre tres trabajos en cada push y en cada PR hacia `main`:
 
 - **Backend:** `pnpm test`.
 - **Móvil:** `./gradlew testDebugUnitTest`.
-- **Landing:** `npm run lint` y `npm run build`.
+- **Landing:** que no haya fuentes con licencia en Git, `npm run test`, `npm run lint` y `npm run build`.
 
 Un PR solo debería mergearse con los tres en verde.
 
@@ -398,11 +407,7 @@ git commit -m "docs(readme): actualizar estructura del proyecto"
 
 ## Próximos pasos
 
-1. Conectar la pantalla del docente a datos reales del backend.
-2. Crear las pantallas de coordinador y administrador en la app.
-3. Probar el login con Google en un teléfono real contra el backend desplegado.
-4. Sumar misiones a los niveles de secundaria, que hoy tienen una cada uno.
-5. Preparar una versión estable para la demostración.
+Lo pendiente está en los [issues](https://github.com/THEGABOALE/NOVA/issues), con prioridad, tipo y área.
 
 Más adelante está prevista una versión web/PWA con uso sin conexión y la generación de material imprimible.
 
