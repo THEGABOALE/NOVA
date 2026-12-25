@@ -48,6 +48,7 @@ Los tests del backend usan una base simulada: una migración nueva se prueba a m
 
 - **Ramas:** `backend`, `frontend/mobile`, `frontend/landing`, `docs/...` o `feature/...`. Se actualizan con `main` antes de empezar.
 - **PR:** siempre hacia `main`, nunca de una rama a otra, y con la CI en verde. Mergea una persona del equipo.
+- **Capturas de los PR:** van en la rama `capturas-pr`, que nunca se mergea, y se enlazan por commit.
 - **Nadie hace push a `main`.** Nunca `git push --force`.
 - **No toques la rama de otra persona** sin su permiso: ni commits, ni rebase, ni borrarla.
 - **Commits:** `tipo(alcance): descripción` en español y en minúscula, como `fix(mobile): conservar la sesión al girar`. Tipos: `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `ci`, `chore`.
