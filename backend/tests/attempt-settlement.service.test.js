@@ -72,7 +72,7 @@ describe("settleAttempt", () => {
   test("una misión de relacionar sin pares tampoco", async () => {
     missionRepository.findQuestions.mockResolvedValue([{ id: 1, question_type: "matching" }]);
 
-    expect(await settle()).toEqual({ block: "Esta misión todavía no tiene preguntas" });
+    expect(await settle()).toEqual({ block: "Esta misión todavía no está completa" });
     expectNothingSaved();
   });
 

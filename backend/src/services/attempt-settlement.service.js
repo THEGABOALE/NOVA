@@ -29,7 +29,7 @@ const { missionContentBlock } = require("./mission-access.service");
  * @param {Date} [args.startedAt] cuándo empezó el intento del teléfono, para
  *   saber qué saldo tenía al comprar el potenciador
  * @returns el resultado del intento, o { block } con el motivo si la misión no
- *   tiene preguntas; en ese caso no se guarda nada
+ *   se puede jugar; en ese caso no se guarda nada
  */
 const settleAttempt = async (db, {
   userId, missionId, levelId, pointsReward, maxPlumas, timeLimitSeconds,

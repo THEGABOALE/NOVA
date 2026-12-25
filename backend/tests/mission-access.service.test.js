@@ -34,24 +34,36 @@ describe("missionStartBlock", () => {
 });
 
 describe("missionContentBlock", () => {
-  const message = "Esta misión todavía no tiene preguntas";
+  const incomplete = "Esta misión todavía no está completa";
 
   test("sin preguntas no se puede jugar", () => {
-    expect(missionContentBlock({ questions: [], options: [], pairs: [] })).toBe(message);
+    expect(missionContentBlock({ questions: [], options: [], pairs: [] })).toBe(
+      "Esta misión todavía no tiene preguntas"
+    );
   });
 
   test("relacionar sin pares no se puede jugar", () => {
     const questions = [{ id: 1, question_type: "matching" }];
 
-    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(message);
-    expect(missionContentBlock({ questions, options: [], pairs: [{ question_id: 2 }] })).toBe(message);
+    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(incomplete);
+    expect(missionContentBlock({ questions, options: [], pairs: [{ question_id: 2 }] })).toBe(incomplete);
   });
 
   test("preguntas sin opciones no se pueden jugar", () => {
     const questions = [{ id: 1, question_type: "multiple_choice" }];
 
-    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(message);
-    expect(missionContentBlock({ questions, options: [{ question_id: 2 }], pairs: [] })).toBe(message);
+    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(incomplete);
+    expect(missionContentBlock({ questions, options: [{ question_id: 2 }], pairs: [] })).toBe(incomplete);
+  });
+
+  test("basta una pregunta incompleta para que no se pueda jugar", () => {
+    const questions = [
+      { id: 1, question_type: "multiple_choice" },
+      { id: 2, question_type: "true_false" }
+    ];
+
+    expect(missionContentBlock({ questions, options: [{ question_id: 1 }], pairs: [] })).toBe(incomplete);
+    expect(missionContentBlock({ questions, options: [{ question_id: 1 }, { question_id: 2 }], pairs: [] })).toBeNull();
   });
 
   test("con una pregunta con opciones o con pares se puede jugar", () => {

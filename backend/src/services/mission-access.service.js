@@ -28,8 +28,9 @@ const missionStartBlock = ({ studentGroup, mission, previousMissionCompleted }) 
 };
 
 /**
- * Una misión solo se puede jugar si tiene algo que responder: una pregunta con
- * opciones, o una de relacionar que tenga pares.
+ * Una misión solo se puede jugar si tiene preguntas y todas se pueden
+ * responder: con opciones, o con pares si es de relacionar. La app revisa lo
+ * mismo antes de abrirla.
  *
  * @param {object} args
  * @param {Array<{id:number, question_type:string}>} args.questions
@@ -38,11 +39,15 @@ const missionStartBlock = ({ studentGroup, mission, previousMissionCompleted }) 
  * @returns {string|null} por que no se puede jugar, o null si se puede
  */
 const missionContentBlock = ({ questions, options, pairs }) => {
-  const hasSomethingToAnswer = questions.some((question) =>
+  if (questions.length === 0) {
+    return "Esta misión todavía no tiene preguntas";
+  }
+
+  const complete = questions.every((question) =>
     (question.question_type === "matching" ? pairs : options).some((row) => row.question_id === question.id)
   );
 
-  return hasSomethingToAnswer ? null : "Esta misión todavía no tiene preguntas";
+  return complete ? null : "Esta misión todavía no está completa";
 };
 
 module.exports = { missionStartBlock, missionContentBlock };
