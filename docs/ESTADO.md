@@ -14,6 +14,8 @@ NOVA es una app para que estudiantes de primaria alta y secundaria refuercen la 
 
 **Backend de vuelta.** Estuvo fuera de servicio en diciembre. Desde el 25 responden `/api/health` y `/api/health/db`, pero falta comprobar el inicio de sesión desde la app instalada ([#105](https://github.com/THEGABOALE/NOVA/issues/105)).
 
+**Dos bases de datos.** Hay una PostgreSQL en Neon y otra en Railway, y falta confirmar cuál está en uso. Se dejará una sola en [#130](https://github.com/THEGABOALE/NOVA/issues/130).
+
 ## Qué funciona
 
 **Funciona de verdad**
