@@ -21,18 +21,20 @@ const failedAttemptsLimiter = (options) =>
     ...options
   });
 
-// Clave del límite por cuenta: solo el ID, sin la IP. Si llevara la IP, quien
-// prueba contraseñas desde muchas IPs tendría 10 intentos nuevos en cada una
-// contra la misma cuenta. Sin ID (petición mal armada) se cuenta por IP.
+// Clave del límite por cuenta: el ID y el origen (la IP). Así los fallos de un
+// origen solo cuentan para ese origen. Sin ID (petición mal armada) se cuenta
+// solo por IP.
 const loginAccountKey = (req) => {
   const loginId = req.body && typeof req.body.loginId === "string" ? req.body.loginId.trim().toLowerCase() : "";
 
-  return loginId ? `account:${loginId}` : `ip:${ipKeyGenerator(req.ip)}`;
+  const origin = `ip:${ipKeyGenerator(req.ip)}`;
+
+  return loginId ? `account:${loginId}|${origin}` : origin;
 };
 
-// Contraseñas probadas contra una misma cuenta, vengan de donde vengan. Va por
-// cuenta y no solo por IP porque un aula entera sale a internet con la misma
-// IP del colegio.
+// Contraseñas probadas contra una misma cuenta desde un mismo origen. Lleva la
+// cuenta y no solo la IP porque un aula entera sale a internet con la misma IP
+// del colegio.
 const loginAttemptsPerAccount = failedAttemptsLimiter({
   limit: 10,
   keyGenerator: loginAccountKey
