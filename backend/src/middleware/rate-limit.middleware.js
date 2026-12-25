@@ -1,6 +1,7 @@
 const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ONE_HOUR = 60 * 60 * 1000;
 
 const tooManyAttempts = (req, res) => {
   res.status(429).json({
@@ -21,21 +22,41 @@ const failedAttemptsLimiter = (options) =>
     ...options
   });
 
-// Clave del límite por cuenta: solo el ID, sin la IP. Si llevara la IP, quien
-// prueba contraseñas desde muchas IPs tendría 10 intentos nuevos en cada una
-// contra la misma cuenta. Sin ID (petición mal armada) se cuenta por IP.
+const normalizedLoginId = (req) =>
+  req.body && typeof req.body.loginId === "string" ? req.body.loginId.trim().toLowerCase() : "";
+
+// Clave del límite por cuenta: el ID y el origen (la IP). Así los fallos de un
+// origen solo cuentan para ese origen. Sin ID (petición mal armada) se cuenta
+// solo por IP.
 const loginAccountKey = (req) => {
-  const loginId = req.body && typeof req.body.loginId === "string" ? req.body.loginId.trim().toLowerCase() : "";
+  const loginId = normalizedLoginId(req);
+  const origin = `ip:${ipKeyGenerator(req.ip)}`;
+
+  return loginId ? `account:${loginId}|${origin}` : origin;
+};
+
+// Clave del tope total: solo el ID, sin el origen.
+const loginAccountTotalKey = (req) => {
+  const loginId = normalizedLoginId(req);
 
   return loginId ? `account:${loginId}` : `ip:${ipKeyGenerator(req.ip)}`;
 };
 
-// Contraseñas probadas contra una misma cuenta, vengan de donde vengan. Va por
-// cuenta y no solo por IP porque un aula entera sale a internet con la misma
-// IP del colegio.
+// Contraseñas probadas contra una misma cuenta desde un mismo origen. Lleva la
+// cuenta y no solo la IP porque un aula entera sale a internet con la misma IP
+// del colegio.
 const loginAttemptsPerAccount = failedAttemptsLimiter({
   limit: 10,
   keyGenerator: loginAccountKey
+});
+
+// Tope total de una cuenta, sumando todos los orígenes. Es mucho más alto que el
+// de cada origen para que los fallos de unos pocos no lo alcancen. En la ruta va
+// después del límite por origen: lo que ese ya frenó no cuenta acá.
+const loginAttemptsPerAccountTotal = failedAttemptsLimiter({
+  windowMs: ONE_HOUR,
+  limit: 200,
+  keyGenerator: loginAccountTotalKey
 });
 
 // Tope general por IP para quien prueba muchas cuentas distintas. Es amplio
@@ -52,6 +73,7 @@ const joinCodeAttempts = failedAttemptsLimiter({
 module.exports = {
   loginAccountKey,
   loginAttemptsPerAccount,
+  loginAttemptsPerAccountTotal,
   loginAttemptsPerIp,
   joinCodeAttempts
 };

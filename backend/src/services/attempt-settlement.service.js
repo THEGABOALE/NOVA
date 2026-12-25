@@ -15,6 +15,7 @@ const {
   extraTimePurchase,
   gradeAttempt
 } = require("./mission-grading.service");
+const { missionContentBlock } = require("./mission-access.service");
 
 /**
  * @param db conexión de la transacción
@@ -27,17 +28,26 @@ const {
  *   intentos del teléfono)
  * @param {Date} [args.startedAt] cuándo empezó el intento del teléfono, para
  *   saber qué saldo tenía al comprar el potenciador
+ * @returns el resultado del intento, o { block } con el motivo si la misión no
+ *   se puede jugar; en ese caso no se guarda nada
  */
 const settleAttempt = async (db, {
   userId, missionId, levelId, pointsReward, maxPlumas, timeLimitSeconds,
   answers, timedOut, elapsedSeconds, finishedAt = null, usedExtraTime = false, startedAt = null, save
 }) => {
+  const questions = await missionRepository.findQuestions(db, missionId);
+  const options = await missionRepository.findOptions(db, missionId);
+  const pairs = await missionRepository.findPairs(db, missionId);
+
+  const block = missionContentBlock({ questions, options, pairs });
+  if (block) return { block };
+
   // La corrección recorre las preguntas reales de la misión, no lo que mande
   // el cliente: omitir o duplicar respuestas no cambia el puntaje.
   const { correctAnswers, wrongAnswers, answerRows } = gradeAttempt({
-    questions: await missionRepository.findQuestions(db, missionId),
-    options: await missionRepository.findOptions(db, missionId),
-    pairs: await missionRepository.findPairs(db, missionId),
+    questions,
+    options,
+    pairs,
     answers
   });
 

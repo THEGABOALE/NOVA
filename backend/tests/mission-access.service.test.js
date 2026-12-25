@@ -1,4 +1,4 @@
-const { missionStartBlock } = require("../src/services/mission-access.service");
+const { missionStartBlock, missionContentBlock } = require("../src/services/mission-access.service");
 
 // Sala de Primaria alta (nivel 1).
 const studentGroup = { level_id: 1 };
@@ -30,5 +30,50 @@ describe("missionStartBlock", () => {
     expect(missionStartBlock({ studentGroup, mission: { level_id: 2 }, previousMissionCompleted: false })).toBe(
       "Esta misión no es de tu nivel"
     );
+  });
+});
+
+describe("missionContentBlock", () => {
+  const incomplete = "Esta misión todavía no está completa";
+
+  test("sin preguntas no se puede jugar", () => {
+    expect(missionContentBlock({ questions: [], options: [], pairs: [] })).toBe(
+      "Esta misión todavía no tiene preguntas"
+    );
+  });
+
+  test("relacionar sin pares no se puede jugar", () => {
+    const questions = [{ id: 1, question_type: "matching" }];
+
+    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(incomplete);
+    expect(missionContentBlock({ questions, options: [], pairs: [{ question_id: 2 }] })).toBe(incomplete);
+  });
+
+  test("preguntas sin opciones no se pueden jugar", () => {
+    const questions = [{ id: 1, question_type: "multiple_choice" }];
+
+    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(incomplete);
+    expect(missionContentBlock({ questions, options: [{ question_id: 2 }], pairs: [] })).toBe(incomplete);
+  });
+
+  test("basta una pregunta incompleta para que no se pueda jugar", () => {
+    const questions = [
+      { id: 1, question_type: "multiple_choice" },
+      { id: 2, question_type: "true_false" }
+    ];
+
+    expect(missionContentBlock({ questions, options: [{ question_id: 1 }], pairs: [] })).toBe(incomplete);
+    expect(missionContentBlock({ questions, options: [{ question_id: 1 }, { question_id: 2 }], pairs: [] })).toBeNull();
+  });
+
+  test("con una pregunta con opciones o con pares se puede jugar", () => {
+    const answer = [{ question_id: 1 }];
+
+    expect(
+      missionContentBlock({ questions: [{ id: 1, question_type: "true_false" }], options: answer, pairs: [] })
+    ).toBeNull();
+    expect(
+      missionContentBlock({ questions: [{ id: 1, question_type: "matching" }], options: [], pairs: answer })
+    ).toBeNull();
   });
 });

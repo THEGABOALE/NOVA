@@ -84,6 +84,8 @@ const syncOne = (userId, item) =>
         })
     });
 
+    if (settled.block) return rejected(item.clientAttemptId, settled.block);
+
     return accepted(item.clientAttemptId, {
       missionId: settled.missionId,
       score: settled.score,
