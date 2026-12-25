@@ -407,7 +407,7 @@ git commit -m "docs(readme): actualizar estructura del proyecto"
 
 ## Próximos pasos
 
-Lo pendiente está en los [issues](https://github.com/THEGABOALE/NOVA/issues), con prioridad, tipo y área.
+Lo pendiente está en los [issues](https://github.com/THEGABOALE/NOVA/issues), con prioridad y tipo.
 
 Más adelante está prevista una versión web/PWA con uso sin conexión y la generación de material imprimible.
 

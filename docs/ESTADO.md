@@ -93,7 +93,7 @@ En este orden:
 
 ## Pendiente
 
-Cada issue tiene prioridad, tipo y área. Están repartidos en dos milestones: [Próxima versión y Más adelante](https://github.com/THEGABOALE/NOVA/milestones).
+Cada issue tiene una prioridad (crítica, alta, media o baja) y un tipo (error, mejora, documentación o contenido); el área va al inicio del título. Están repartidos en dos milestones: [Próxima versión y Más adelante](https://github.com/THEGABOALE/NOVA/milestones).
 
 **Empezar por estos tres**
 
