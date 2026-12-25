@@ -1,12 +1,16 @@
 const express = require("express");
-const { loginAttemptsPerAccount, loginAttemptsPerIp } = require("../src/middleware/rate-limit.middleware");
+const {
+  loginAttemptsPerAccount,
+  loginAttemptsPerAccountTotal,
+  loginAttemptsPerIp
+} = require("../src/middleware/rate-limit.middleware");
 
 // Un login de mentira con los límites reales: la contraseña "buena" entra y
 // cualquier otra falla. El origen llega por X-Forwarded-For, como en producción.
 const app = express();
 app.set("trust proxy", 1);
 app.use(express.json());
-app.post("/login", loginAttemptsPerIp, loginAttemptsPerAccount, (req, res) => {
+app.post("/login", loginAttemptsPerIp, loginAttemptsPerAccount, loginAttemptsPerAccountTotal, (req, res) => {
   res.sendStatus(req.body.password === "buena" ? 200 : 401);
 });
 
@@ -50,6 +54,37 @@ describe("límite de intentos fallidos al iniciar sesión", () => {
 
     expect(await login({ loginId: "cuenta-b", ip: "200.10.0.2" })).toBe(429);
     expect(await login({ loginId: "cuenta-c", password: "buena", ip: "200.10.0.2" })).toBe(200);
+  });
+
+  test("los fallos de unos pocos orígenes no alcanzan el tope total de la cuenta", async () => {
+    for (let i = 1; i <= 4; i += 1) {
+      await failTimes(10, { loginId: "cuenta-f", ip: `200.20.0.${i}` });
+    }
+
+    expect(await login({ loginId: "cuenta-f", password: "buena", ip: "200.20.0.99" })).toBe(200);
+  });
+
+  test("lo que ya frenó el límite por origen no gasta el tope total", async () => {
+    // Desde seis orígenes, cada uno sigue insistiendo después de agotar sus intentos.
+    for (let i = 1; i <= 6; i += 1) {
+      const attempt = { loginId: "cuenta-g", ip: `200.30.0.${i}` };
+      await failTimes(10, attempt);
+
+      for (let j = 0; j < 40; j += 1) {
+        expect(await login(attempt)).toBe(429);
+      }
+    }
+
+    expect(await login({ loginId: "cuenta-g", password: "buena", ip: "200.30.0.99" })).toBe(200);
+  });
+
+  test("la cuenta tiene un tope total sumando todos los orígenes", async () => {
+    for (let i = 1; i <= 20; i += 1) {
+      await failTimes(10, { loginId: "cuenta-h", ip: `200.40.0.${i}` });
+    }
+
+    expect(await login({ loginId: "cuenta-h", password: "buena", ip: "200.40.0.99" })).toBe(429);
+    expect(await login({ loginId: "cuenta-i", password: "buena", ip: "200.40.0.99" })).toBe(200);
   });
 
   test("entrar bien no gasta intentos", async () => {
