@@ -93,4 +93,37 @@ En este orden:
 
 ## Pendiente
 
-Todo está en los [issues](https://github.com/THEGABOALE/NOVA/issues), con prioridad, tipo y área.
+Cada issue tiene prioridad, tipo y área. Están repartidos en dos milestones: [Próxima versión y Más adelante](https://github.com/THEGABOALE/NOVA/milestones).
+
+**Empezar por estos tres**
+
+- [#105](https://github.com/THEGABOALE/NOVA/issues/105) Volver a poner en línea el backend
+- [#106](https://github.com/THEGABOALE/NOVA/issues/106) Preparar una base nueva con roles, niveles y un primer administrador
+- [#104](https://github.com/THEGABOALE/NOVA/issues/104) No perder una misión si se cierra la app o falla el guardado (lo resuelve el PR #88)
+
+**Próxima versión**
+
+- [#107](https://github.com/THEGABOALE/NOVA/issues/107) Crear centros, salas y códigos sin entrar a la base
+- [#108](https://github.com/THEGABOALE/NOVA/issues/108) Cambiar contraseñas, desactivar cuentas y trasladar estudiantes
+- [#109](https://github.com/THEGABOALE/NOVA/issues/109) Registrar el correo de cada cuenta para entrar con Google
+- [#110](https://github.com/THEGABOALE/NOVA/issues/110) Agregar preguntas a las misiones de secundaria
+- [#39](https://github.com/THEGABOALE/NOVA/issues/39) Mostrar al docente los datos reales de su sala (lo resuelve el PR #88)
+- [#111](https://github.com/THEGABOALE/NOVA/issues/111) Generar una versión firmada para instalar
+- [#112](https://github.com/THEGABOALE/NOVA/issues/112) Publicar privacidad, términos y ayuda
+- [#113](https://github.com/THEGABOALE/NOVA/issues/113) Terminar la sopa de letras
+- [#114](https://github.com/THEGABOALE/NOVA/issues/114) Probar en teléfono y tablet reales, con lector de pantalla y letra grande
+- [#115](https://github.com/THEGABOALE/NOVA/issues/115) Corregir los promedios que ven docentes y coordinadores
+- [#116](https://github.com/THEGABOALE/NOVA/issues/116) Probar las migraciones con una base real en cada PR
+- [#117](https://github.com/THEGABOALE/NOVA/issues/117) Exigir PR y pruebas en verde para cambiar main
+- [#118](https://github.com/THEGABOALE/NOVA/issues/118) Mostrar misiones reales en la portada de la landing
+
+**Más adelante**
+
+- [#40](https://github.com/THEGABOALE/NOVA/issues/40) Dar una pantalla propia al coordinador y al administrador
+- [#119](https://github.com/THEGABOALE/NOVA/issues/119) Impedir que se publique una misión incompleta
+- [#120](https://github.com/THEGABOALE/NOVA/issues/120) Dar a docentes e instituciones una forma clara de pedir NOVA
+- [#121](https://github.com/THEGABOALE/NOVA/issues/121) Reemplazar el recuadro de Zafiro por su dibujo
+- [#122](https://github.com/THEGABOALE/NOVA/issues/122) Recibir un aviso cuando la app falla
+- [#123](https://github.com/THEGABOALE/NOVA/issues/123) Unificar la letra y la forma de hablar
+- [#124](https://github.com/THEGABOALE/NOVA/issues/124) Mantener la racha cuando el estudiante cambia de zona horaria
+- [#125](https://github.com/THEGABOALE/NOVA/issues/125) Quitar lo que ya no se usa
