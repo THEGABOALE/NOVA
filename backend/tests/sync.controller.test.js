@@ -209,4 +209,19 @@ describe("sync.controller", () => {
 
     expect(res.status).toHaveBeenCalledWith(200);
   });
+
+  test("rechaza el intento de una misión sin preguntas y sigue con el resto del lote", async () => {
+    settleAttempt.mockResolvedValueOnce({ block: "Esta misión todavía no tiene preguntas" });
+
+    await syncAttempts(req, res);
+
+    const { results } = res.json.mock.calls[0][0];
+
+    expect(results[0]).toEqual({
+      clientAttemptId: "11111111-1111-4111-8111-111111111111",
+      status: "rejected",
+      message: "Esta misión todavía no tiene preguntas"
+    });
+    expect(results[1].status).toBe("accepted");
+  });
 });
