@@ -256,7 +256,7 @@ Ejemplo de inicio de sesión:
 ```json
 POST /api/auth/login/id
 {
-  "loginId": "profedemo",
+  "loginId": "docente.demo",
   "password": "profe2026"
 }
 ```
@@ -268,9 +268,9 @@ POST /api/auth/login/id
   "token": "<JWT_TOKEN>",
   "user": {
     "id": 4,
-    "fullName": "Profesor Demo",
+    "fullName": "Docente Demo",
     "email": null,
-    "loginId": "profedemo",
+    "loginId": "docente.demo",
     "role": "teacher",
     "centerId": 1,
     "group": null
@@ -338,10 +338,10 @@ La landing incluye además:
 
 | Rol | loginId | Contraseña |
 | --- | --- | --- |
-| Estudiante | `garciaga` | `1234` |
-| Docente | `profedemo` | `profe2026` |
-| Coordinador | `coordinador` | `coord2026` |
-| Admin | `adminmindflow` | `admin2026` |
+| Estudiante | `alumno.demo` | `1234` |
+| Docente | `docente.demo` | `profe2026` |
+| Coordinador | `coordinador.demo` | `coord2026` |
+| Admin | `admin.demo` | `admin2026` |
 
 El código `NOVA123` vence 30 días después de cargar los datos.
 

@@ -1,7 +1,7 @@
 package com.mindflow.nova.ui.screens.home
 
 /**
- * "¡Hola, Gabriela!" con el primer nombre en mayúscula inicial, o "¡Hola!" si
+ * "¡Hola, Alumno!" con el primer nombre en mayúscula inicial, o "¡Hola!" si
  * no hay nombre. Reemplaza a "Bienvenido a NOVA", que iba en masculino y sin
  * nombre aunque la app ya lo sabe.
  */

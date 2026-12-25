@@ -7,7 +7,7 @@ class GreetingTest {
 
     @Test
     fun `saluda con el primer nombre`() {
-        assertEquals("¡Hola, Gabriela!", greeting("Gabriela Ruiz Paz"))
+        assertEquals("¡Hola, Alumno!", greeting("Alumno Demo Uno"))
         assertEquals("¡Hola, Ana!", greeting("  ana  "))
     }
 

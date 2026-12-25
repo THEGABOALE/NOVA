@@ -14,7 +14,7 @@ describe("utils/password", () => {
   });
 
   test("reconoce los hashes que ya estan guardados en la base", async () => {
-    // Hash de "1234" tomado de data.sql (cuenta de prueba garciaga).
+    // Hash de "1234" tomado de data.sql (cuenta de prueba alumno.demo).
     const stored = "$2b$10$pP0jxzQU/ztVr6XUSwPOCusjAw.s6KC9pSW1slQ9BB0G2DnLQ3rU6";
 
     expect(await passwordMatches("1234", stored)).toBe(true);
