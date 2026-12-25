@@ -36,16 +36,17 @@ const settleAttempt = async (db, {
   answers, timedOut, elapsedSeconds, finishedAt = null, usedExtraTime = false, startedAt = null, save
 }) => {
   const questions = await missionRepository.findQuestions(db, missionId);
+  const options = await missionRepository.findOptions(db, missionId);
   const pairs = await missionRepository.findPairs(db, missionId);
 
-  const block = missionContentBlock({ questions, pairs });
+  const block = missionContentBlock({ questions, options, pairs });
   if (block) return { block };
 
   // La corrección recorre las preguntas reales de la misión, no lo que mande
   // el cliente: omitir o duplicar respuestas no cambia el puntaje.
   const { correctAnswers, wrongAnswers, answerRows } = gradeAttempt({
     questions,
-    options: await missionRepository.findOptions(db, missionId),
+    options,
     pairs,
     answers
   });

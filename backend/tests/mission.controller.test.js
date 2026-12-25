@@ -8,6 +8,7 @@ jest.mock("../src/repositories/mission.repository", () => ({
   findPublishedMission: jest.fn(),
   findPreviousMission: jest.fn(),
   findQuestions: jest.fn(),
+  findOptions: jest.fn(),
   findPairs: jest.fn()
 }));
 
@@ -47,6 +48,7 @@ describe("misiones sin preguntas en las rutas en línea", () => {
     missionRepository.findPublishedMission.mockResolvedValue({ id: 4, level_id: 2, order_index: 1, max_plumas: 3 });
     missionRepository.findPreviousMission.mockResolvedValue(null);
     missionRepository.findQuestions.mockResolvedValue([]);
+    missionRepository.findOptions.mockResolvedValue([]);
     missionRepository.findPairs.mockResolvedValue([]);
     groupRepository.findActiveGroup.mockResolvedValue({ level_id: 2 });
     attemptRepository.hasCompletedMission.mockResolvedValue(false);
@@ -64,6 +66,7 @@ describe("misiones sin preguntas en las rutas en línea", () => {
 
   test("con preguntas se abre como siempre", async () => {
     missionRepository.findQuestions.mockResolvedValue([{ id: 1, question_type: "multiple_choice" }]);
+    missionRepository.findOptions.mockResolvedValue([{ id: 10, question_id: 1, is_correct: true }]);
 
     await startAttempt({ params: { missionId: "4" }, user: { id: 2 } }, res);
 

@@ -33,12 +33,13 @@ const missionStartBlock = ({ studentGroup, mission, previousMissionCompleted }) 
  *
  * @param {object} args
  * @param {Array<{id:number, question_type:string}>} args.questions
+ * @param {Array<{question_id:number}>} args.options
  * @param {Array<{question_id:number}>} args.pairs
  * @returns {string|null} por que no se puede jugar, o null si se puede
  */
-const missionContentBlock = ({ questions, pairs }) => {
-  const hasSomethingToAnswer = questions.some(
-    (question) => question.question_type !== "matching" || pairs.some((pair) => pair.question_id === question.id)
+const missionContentBlock = ({ questions, options, pairs }) => {
+  const hasSomethingToAnswer = questions.some((question) =>
+    (question.question_type === "matching" ? pairs : options).some((row) => row.question_id === question.id)
   );
 
   return hasSomethingToAnswer ? null : "Esta misión todavía no tiene preguntas";

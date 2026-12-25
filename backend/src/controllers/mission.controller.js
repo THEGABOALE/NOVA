@@ -125,6 +125,7 @@ const startAttempt = async (req, res) => {
 
     const contentBlock = missionContentBlock({
       questions: await missionRepository.findQuestions(pool, missionId),
+      options: await missionRepository.findOptions(pool, missionId),
       pairs: await missionRepository.findPairs(pool, missionId)
     });
 

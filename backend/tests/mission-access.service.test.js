@@ -37,20 +37,31 @@ describe("missionContentBlock", () => {
   const message = "Esta misión todavía no tiene preguntas";
 
   test("sin preguntas no se puede jugar", () => {
-    expect(missionContentBlock({ questions: [], pairs: [] })).toBe(message);
+    expect(missionContentBlock({ questions: [], options: [], pairs: [] })).toBe(message);
   });
 
   test("relacionar sin pares no se puede jugar", () => {
     const questions = [{ id: 1, question_type: "matching" }];
 
-    expect(missionContentBlock({ questions, pairs: [] })).toBe(message);
-    expect(missionContentBlock({ questions, pairs: [{ question_id: 2 }] })).toBe(message);
+    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(message);
+    expect(missionContentBlock({ questions, options: [], pairs: [{ question_id: 2 }] })).toBe(message);
   });
 
-  test("con una pregunta o con pares se puede jugar", () => {
-    expect(missionContentBlock({ questions: [{ id: 1, question_type: "true_false" }], pairs: [] })).toBeNull();
+  test("preguntas sin opciones no se pueden jugar", () => {
+    const questions = [{ id: 1, question_type: "multiple_choice" }];
+
+    expect(missionContentBlock({ questions, options: [], pairs: [] })).toBe(message);
+    expect(missionContentBlock({ questions, options: [{ question_id: 2 }], pairs: [] })).toBe(message);
+  });
+
+  test("con una pregunta con opciones o con pares se puede jugar", () => {
+    const answer = [{ question_id: 1 }];
+
     expect(
-      missionContentBlock({ questions: [{ id: 1, question_type: "matching" }], pairs: [{ question_id: 1 }] })
+      missionContentBlock({ questions: [{ id: 1, question_type: "true_false" }], options: answer, pairs: [] })
+    ).toBeNull();
+    expect(
+      missionContentBlock({ questions: [{ id: 1, question_type: "matching" }], options: [], pairs: answer })
     ).toBeNull();
   });
 });
