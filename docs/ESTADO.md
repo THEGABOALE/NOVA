@@ -62,16 +62,19 @@ También existe el rol `validator` en la base, sin ninguna función.
 
 ## Ramas sin mergear
 
-En este orden:
+Hay tres PR abiertos. Se mergean en este orden:
 
-1. **`fix/backend-dependencias-y-reglas`** ([PR #127](https://github.com/THEGABOALE/NOVA/pull/127)). Dependencias del backend al día, y reglas de misiones sin preguntas y de inicio de sesión.
-2. **`frontend/mobile`** ([PR #88](https://github.com/THEGABOALE/NOVA/pull/88)). No perder una misión si Android cierra la app, panel docente real, firma de release y pruebas en emulador. Ya incluye `main` y se recorrió completa en un emulador. Falta probarla en un teléfono real. Al mergearla hay que actualizar lo que este archivo y el README dicen del panel docente y de la firma.
-3. **`feature/sopa-de-letras`** (2 commits, sin PR). El juego se ve y compila, pero **no se debe mergear todavía**:
-   - Su migración termina con una línea `git add ...` que no es SQL. Falla siempre y detendría el despliegue del backend.
-   - La migración da por hecho que existe la misión 4. En una base sin datos demo falla, y con ellos esa misión es de opción múltiple.
-   - Al terminar no guarda el resultado: ni semillas, ni progreso, ni racha.
-   - Las palabras están fijas en la app, no se piden al servidor.
-   - No tiene pruebas y choca con `frontend/mobile` en `LessonContent.kt`.
+1. **`docs/estado`** ([PR #126](https://github.com/THEGABOALE/NOVA/pull/126)). Este archivo, la guía de trabajo y el README corregido.
+2. **`fix/backend-dependencias-y-reglas`** ([PR #127](https://github.com/THEGABOALE/NOVA/pull/127)). Dependencias del backend al día, y reglas de misiones incompletas y de inicio de sesión. Conviene mergearlo antes de reactivar Railway.
+3. **`frontend/mobile`** ([PR #88](https://github.com/THEGABOALE/NOVA/pull/88)). No perder una misión si Android cierra la app, panel docente real, firma de release y pruebas en emulador. Ya incluye `main` y se recorrió en un emulador; falta un teléfono real. Al mergearla hay que actualizar lo que este archivo y el README dicen del panel docente y de la firma.
+
+**`feature/sopa-de-letras`** (2 commits, sin PR) viene después. El juego se ve y compila, pero **no se debe mergear todavía**:
+
+- Su migración termina con una línea `git add ...` que no es SQL. Falla siempre y detendría el despliegue del backend.
+- La migración da por hecho que existe la misión 4. En una base sin datos demo falla, y con ellos esa misión es de opción múltiple.
+- Al terminar no guarda el resultado: ni semillas, ni progreso, ni racha.
+- Las palabras están fijas en la app, no se piden al servidor.
+- No tiene pruebas y choca con `frontend/mobile` en `LessonContent.kt`.
 
 `railway/fix-deploy-e746e9` no aporta nada: su cambio ya está en `main`. `backend`, `docs/readme` y `frontend/landing` están mergeadas por completo.
 
