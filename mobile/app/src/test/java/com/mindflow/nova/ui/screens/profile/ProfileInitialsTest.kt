@@ -7,8 +7,8 @@ class ProfileInitialsTest {
 
     @Test
     fun `toma la inicial de las dos primeras palabras`() {
-        assertEquals("GG", initialsOf("Gabriela García"))
-        assertEquals("GM", initialsOf("Gabriela María García López"))
+        assertEquals("AD", initialsOf("Alumno Demo"))
+        assertEquals("AU", initialsOf("Alumno Uno Demo Prueba"))
     }
 
     @Test
@@ -18,7 +18,7 @@ class ProfileInitialsTest {
 
     @Test
     fun `ignora espacios sobrantes y nombre vacío`() {
-        assertEquals("GG", initialsOf("  Gabriela   García "))
+        assertEquals("AD", initialsOf("  Alumno   Demo "))
         assertEquals("", initialsOf(""))
     }
 }

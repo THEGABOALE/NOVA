@@ -16,7 +16,7 @@ class LevelForStudentTest {
     private val levels = listOf(level(1), level(2), level(3))
 
     private fun student(levelId: Int?) = SessionUser(
-        id = 2, fullName = "Gabriela", email = null, loginId = "garciaga", role = "student", centerId = 1,
+        id = 2, fullName = "Alumno Demo", email = null, loginId = "alumno.demo", role = "student", centerId = 1,
         group = levelId?.let {
             SessionGroup(id = 1, name = "Sala", grade = "8vo", section = "A", schoolYear = 2026, levelId = it)
         }

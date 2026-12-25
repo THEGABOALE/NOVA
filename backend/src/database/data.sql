@@ -15,14 +15,14 @@ VALUES
 ('Estudiante Demo', NULL, NULL, (SELECT id FROM roles WHERE name = 'student'));
 
 -- Cuentas de prueba (login por ID, contraseñas en texto plano solo para dev):
---   garciaga / 1234, coordinador / coord2026, profedemo / profe2026, adminmindflow / admin2026
+--   alumno.demo / 1234, coordinador.demo / coord2026, docente.demo / profe2026, admin.demo / admin2026
 
 INSERT INTO users (full_name, login_id, password_hash, role_id)
 VALUES
-('Gabriela García', 'garciaga', '$2b$10$pP0jxzQU/ztVr6XUSwPOCusjAw.s6KC9pSW1slQ9BB0G2DnLQ3rU6', (SELECT id FROM roles WHERE name = 'student')),
-('Coordinador Demo', 'coordinador', '$2b$10$iMnPpGfJXiFdNk1K4uzbaOtrOtbjd19tEnNgfOu8CNRS2Z4MUGE1q', (SELECT id FROM roles WHERE name = 'coordinator')),
-('Profesor Demo', 'profedemo', '$2b$10$eouv/cWLBUMwE2uOrCKo5O9tkuVaGP/EYVQAkiAtOkg5vuXcHW1FS', (SELECT id FROM roles WHERE name = 'teacher')),
-('Admin MindFlow', 'adminmindflow', '$2b$10$PN/uELq8v6uPEybxjQecpO5VJYtPFPGiW88qYhIgCdo9CwdwFYOq2', (SELECT id FROM roles WHERE name = 'admin'));
+('Alumno Demo', 'alumno.demo', '$2b$10$pP0jxzQU/ztVr6XUSwPOCusjAw.s6KC9pSW1slQ9BB0G2DnLQ3rU6', (SELECT id FROM roles WHERE name = 'student')),
+('Coordinador Demo', 'coordinador.demo', '$2b$10$iMnPpGfJXiFdNk1K4uzbaOtrOtbjd19tEnNgfOu8CNRS2Z4MUGE1q', (SELECT id FROM roles WHERE name = 'coordinator')),
+('Docente Demo', 'docente.demo', '$2b$10$eouv/cWLBUMwE2uOrCKo5O9tkuVaGP/EYVQAkiAtOkg5vuXcHW1FS', (SELECT id FROM roles WHERE name = 'teacher')),
+('Admin Demo', 'admin.demo', '$2b$10$PN/uELq8v6uPEybxjQecpO5VJYtPFPGiW88qYhIgCdo9CwdwFYOq2', (SELECT id FROM roles WHERE name = 'admin'));
 
 INSERT INTO educational_levels (name, code, description, order_index)
 VALUES
@@ -112,15 +112,15 @@ INSERT INTO educational_centers (name, institution_type_id, department, municipa
 
 UPDATE users
 SET center_id = (SELECT id FROM educational_centers WHERE name = 'Centro Educativo Demo')
-WHERE login_id IN ('coordinador', 'profedemo', 'garciaga');
+WHERE login_id IN ('coordinador.demo', 'docente.demo', 'alumno.demo');
 
 INSERT INTO class_groups (center_id, level_id, name, grade, section, school_year, teacher_id)
 VALUES
-(1, 1, 'Primaria alta A', '4to grado', 'A', 2026, (SELECT id FROM users WHERE login_id = 'profedemo'));
+(1, 1, 'Primaria alta A', '4to grado', 'A', 2026, (SELECT id FROM users WHERE login_id = 'docente.demo'));
 
 INSERT INTO student_group_enrollments (user_id, group_id)
 VALUES
-((SELECT id FROM users WHERE login_id = 'garciaga'), 1);
+((SELECT id FROM users WHERE login_id = 'alumno.demo'), 1);
 
 INSERT INTO group_access_codes (group_id, code, expires_at, max_uses)
 VALUES
